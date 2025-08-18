@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wink.back.mapper.YardLayoutMapper">
+
+    <resultMap id="BaseResultMap" type="com.wink.back.entity.YardLayout">
+        <id column="id" property="id" />
+        <result column="yard_name" property="yardName" />
+        <result column="rows" property="rows" />
+        <result column="cols" property="cols" />
+        <result column="tiers" property="tiers" />
+        <result column="cell_size" property="cellSize" />
+        <result column="view_mode" property="viewMode" />
+        <result column="active" property="active" />
+        <result column="blocked" property="blocked" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, yard_name, rows, cols, tiers, cell_size, view_mode, active, blocked
+    </sql>
+
+    <select id="selectByName" parameterType="string" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM dbo.tos_yard
+        WHERE yard_name = #{yardName}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM dbo.tos_yard
+        ORDER BY yard_name
+    </select>
+
+    <insert id="insert" parameterType="com.wink.back.entity.YardLayout">
+        INSERT INTO dbo.tos_yard (yard_name, rows, cols, tiers, cell_size, view_mode, active, blocked)
+        VALUES (#{yardName}, #{rows}, #{cols}, #{tiers}, #{cellSize}, #{viewMode}, #{active}, #{blocked})
+    </insert>
+
+    <update id="updateByName" parameterType="com.wink.back.entity.YardLayout">
+        UPDATE dbo.tos_yard
+        SET rows=#{rows}, cols=#{cols}, tiers=#{tiers}, cell_size=#{cellSize}, view_mode=#{viewMode}, active=#{active}, blocked=#{blocked}
+        WHERE yard_name = #{yardName}
+    </update>
+
+</mapper>

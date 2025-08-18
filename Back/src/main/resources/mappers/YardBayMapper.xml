@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wink.back.mapper.YardBayMapper">
+
+    <resultMap id="BaseResultMap" type="com.wink.back.entity.YardBay">
+        <id column="id" property="id" />
+        <result column="yard_name" property="yardName" />
+        <result column="bay_no" property="bayNo" />
+        <result column="rows" property="rows" />
+        <result column="cols" property="cols" />
+        <result column="tiers" property="tiers" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, yard_name, bay_no, rows, cols, tiers
+    </sql>
+
+    <select id="selectByYard" parameterType="string" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM dbo.tos_yard_bay
+        WHERE yard_name = #{yardName}
+        ORDER BY bay_no ASC
+    </select>
+
+    <insert id="insert" parameterType="com.wink.back.entity.YardBay" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO dbo.tos_yard_bay (yard_name, bay_no, rows, cols, tiers)
+        VALUES (#{yardName}, #{bayNo}, #{rows}, #{cols}, #{tiers})
+    </insert>
+
+    <update id="update" parameterType="com.wink.back.entity.YardBay">
+        UPDATE dbo.tos_yard_bay
+        SET rows = #{rows}, cols = #{cols}, tiers = #{tiers}
+        WHERE yard_name = #{yardName} AND bay_no = #{bayNo}
+    </update>
+
+    <delete id="deleteByYard" parameterType="string">
+        DELETE FROM dbo.tos_yard_bay WHERE yard_name = #{yardName}
+    </delete>
+</mapper>
