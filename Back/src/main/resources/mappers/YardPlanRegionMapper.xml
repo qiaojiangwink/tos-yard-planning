@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wink.back.mapper.YardPlanRegionMapper">
+
+  <resultMap id="YardPlanRegionMap" type="com.wink.back.entity.YardPlanRegion">
+    <id property="id" column="id" />
+    <result property="designId" column="design_id" />
+    <result property="yardName" column="yard_name" />
+    <result property="x" column="x" />
+    <result property="y" column="y" />
+    <result property="width" column="width" />
+    <result property="height" column="height" />
+    <result property="startBay" column="start_bay" />
+    <result property="endBay" column="end_bay" />
+    <result property="startRow" column="start_row" />
+    <result property="endRow" column="end_row" />
+    <result property="startTier" column="start_tier" />
+    <result property="endTier" column="end_tier" />
+    <result property="tradeType" column="trade_type" />
+    <result property="company" column="company" />
+    <result property="weightType" column="weight_type" />
+    <result property="sizeType" column="size_type" />
+    <result property="containerType" column="container_type" />
+    <result property="rule" column="work_rule" />
+    <result property="autoDelete" column="auto_delete" />
+    <result property="color" column="color" />
+    <result property="createdAt" column="created_at" />
+    <result property="updatedAt" column="updated_at" />
+  </resultMap>
+
+  <insert id="insert" parameterType="com.wink.back.entity.YardPlanRegion">
+    INSERT INTO dbo.tos_yard_plan_region (
+      design_id, yard_name, x, y, width, height,
+      start_bay, end_bay, start_row, end_row, start_tier, end_tier,
+      trade_type, company, weight_type, size_type, container_type,
+      work_rule, auto_delete, color, created_at, updated_at
+    ) VALUES (
+      #{designId}, #{yardName}, #{x}, #{y}, #{width}, #{height},
+      #{startBay}, #{endBay}, #{startRow}, #{endRow}, #{startTier}, #{endTier},
+      #{tradeType}, #{company}, #{weightType}, #{sizeType}, #{containerType},
+      #{rule}, #{autoDelete}, #{color}, GETDATE(), GETDATE()
+    )
+  </insert>
+
+  <update id="update" parameterType="com.wink.back.entity.YardPlanRegion">
+    UPDATE dbo.tos_yard_plan_region SET
+      yard_name = #{yardName},
+      x = #{x}, y = #{y}, width = #{width}, height = #{height},
+      start_bay = #{startBay}, end_bay = #{EndBay}, start_row = #{startRow}, end_row = #{endRow},
+      start_tier = #{startTier}, end_tier = #{endTier},
+      trade_type = #{tradeType}, company = #{company}, weight_type = #{weightType}, size_type = #{sizeType},
+      container_type = #{containerType}, work_rule = #{rule}, auto_delete = #{autoDelete},
+      color = #{color}, updated_at = GETDATE()
+    WHERE id = #{id}
+  </update>
+
+  <delete id="delete" parameterType="long">
+    DELETE FROM dbo.tos_yard_plan_region WHERE id = #{id}
+  </delete>
+
+  <select id="listByDesign" parameterType="string" resultMap="YardPlanRegionMap">
+    SELECT id, design_id, yard_name, x, y, width, height,
+           start_bay, end_bay, start_row, end_row, start_tier, end_tier,
+           trade_type, company, weight_type, size_type, container_type,
+           work_rule, auto_delete, color, created_at, updated_at
+    FROM dbo.tos_yard_plan_region
+    WHERE design_id = #{designId}
+    ORDER BY id DESC
+  </select>
+</mapper>

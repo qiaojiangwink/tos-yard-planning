@@ -12,8 +12,9 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/yard-bay")
 @RequiredArgsConstructor
-@CrossOrigin(origins = {"http://localhost:5173", "*"})
-public class YardBayController {
+@CrossOrigin(origins = "http://localhost:5173")
+
+ public class YardBayController {
 
     private final YardBayService yardBayService;
 

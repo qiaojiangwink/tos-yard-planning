@@ -31,3 +31,34 @@ BEGIN
         CONSTRAINT uk_yard_bay UNIQUE (yard_name, bay_no)
     );
 END;
+
+-- 创建表：堆场规划区域（与方案 design_id 关联）
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[tos_yard_plan_region]') AND type in (N'U'))
+BEGIN
+    CREATE TABLE dbo.tos_yard_plan_region (
+        id bigint IDENTITY(1,1) PRIMARY KEY,
+        design_id nvarchar(200) NOT NULL, -- 这里使用设计名称或唯一ID
+        yard_name nvarchar(100) NULL,
+        x int NOT NULL,
+        y int NOT NULL,
+        width int NOT NULL,
+        height int NOT NULL,
+        start_bay nvarchar(10) NULL,
+        end_bay nvarchar(10) NULL,
+        start_row int NULL,
+        end_row int NULL,
+        start_tier int NULL,
+        end_tier int NULL,
+        trade_type nvarchar(20) NULL,
+        company nvarchar(100) NULL,
+        weight_type nvarchar(20) NULL,
+        size_type nvarchar(20) NULL,
+        container_type nvarchar(50) NULL,
+        work_rule nvarchar(50) NULL,
+        auto_delete nvarchar(10) NULL,
+        color nvarchar(50) NULL,
+        created_at datetime DEFAULT GETDATE(),
+        updated_at datetime DEFAULT GETDATE()
+    );
+    CREATE INDEX idx_plan_design ON dbo.tos_yard_plan_region (design_id);
+END;
