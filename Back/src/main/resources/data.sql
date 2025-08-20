@@ -132,8 +132,8 @@ CREATE TABLE dbo.tos_yard_plan_region (
     auto_delete NVARCHAR(10) NULL,                -- 自动删箱（是/否）
     color NVARCHAR(50) NULL,                      -- 区域颜色（前端渲染用）
     yard_orientation TINYINT NULL,                -- 区域方向（0-3，可空）
-    created_at DATETIME2 NOT NULL,                -- 创建时间（由后端传值）
-    updated_at DATETIME2 NOT NULL,                -- 更新时间（由后端传值）
+    created_at DATETIME2 NOT NULL CONSTRAINT DF_tos_yard_plan_region_created_at DEFAULT (GETDATE()), -- 创建时间（默认当前时间，后端可覆盖）
+    updated_at DATETIME2 NOT NULL CONSTRAINT DF_tos_yard_plan_region_updated_at DEFAULT (GETDATE()), -- 更新时间（默认当前时间，后端可覆盖）
     CONSTRAINT PK_tos_yard_plan_region PRIMARY KEY CLUSTERED (id),
     CONSTRAINT CHK_plan_region_orientation CHECK (yard_orientation IS NULL OR yard_orientation IN (0,1,2,3)),
     CONSTRAINT CHK_plan_region_box CHECK (x >= 0 AND y >= 0 AND width > 0 AND height > 0)

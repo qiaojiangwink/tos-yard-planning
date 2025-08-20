@@ -37,23 +37,23 @@
       trade_type, company, weight_type, size_type, container_type, work_rule, auto_delete, color, yard_orientation,
       created_at, updated_at
     ) VALUES (
-      #{designId}, #{yardName}, #{x}, #{y}, #{width}, #{height},
-      #{startBay}, #{endBay}, #{startRow}, #{endRow}, #{startTier}, #{endTier},
-      #{tradeType}, #{company}, #{weightType}, #{sizeType}, #{containerType}, #{workRule}, #{autoDelete}, #{color}, #{yardOrientation},
-      #{createdAt}, #{updatedAt}
+      #{designId,jdbcType=NVARCHAR}, #{yardName,jdbcType=NVARCHAR}, #{x,jdbcType=INTEGER}, #{y,jdbcType=INTEGER}, #{width,jdbcType=INTEGER}, #{height,jdbcType=INTEGER},
+      #{startBay,jdbcType=NVARCHAR}, #{endBay,jdbcType=NVARCHAR}, #{startRow,jdbcType=INTEGER}, #{endRow,jdbcType=INTEGER}, #{startTier,jdbcType=INTEGER}, #{endTier,jdbcType=INTEGER},
+      #{tradeType,jdbcType=NVARCHAR}, #{company,jdbcType=NVARCHAR}, #{weightType,jdbcType=NVARCHAR}, #{sizeType,jdbcType=NVARCHAR}, #{containerType,jdbcType=NVARCHAR}, #{workRule,jdbcType=NVARCHAR}, #{autoDelete,jdbcType=NVARCHAR}, #{color,jdbcType=NVARCHAR}, #{yardOrientation,jdbcType=TINYINT},
+      GETDATE(), GETDATE()
     )
   </insert>
 
   <update id="update" parameterType="com.wink.back.entity.YardPlanRegion">
     UPDATE dbo.tos_yard_plan_region
-    SET design_id=#{designId}, yard_name=#{yardName},
-        x=#{x}, y=#{y}, width=#{width}, height=#{height},
-        start_bay=#{startBay}, end_bay=#{endBay},
-        start_row=#{startRow}, end_row=#{endRow},
-        start_tier=#{startTier}, end_tier=#{endTier},
-        trade_type=#{tradeType}, company=#{company}, weight_type=#{weightType}, size_type=#{sizeType}, container_type=#{containerType},
-        work_rule=#{workRule}, auto_delete=#{autoDelete}, color=#{color}, yard_orientation=#{yardOrientation},
-        updated_at=#{updatedAt}
+    SET design_id=#{designId,jdbcType=NVARCHAR}, yard_name=#{yardName,jdbcType=NVARCHAR},
+        x=#{x,jdbcType=INTEGER}, y=#{y,jdbcType=INTEGER}, width=#{width,jdbcType=INTEGER}, height=#{height,jdbcType=INTEGER},
+        start_bay=#{startBay,jdbcType=NVARCHAR}, end_bay=#{endBay,jdbcType=NVARCHAR},
+        start_row=#{startRow,jdbcType=INTEGER}, end_row=#{endRow,jdbcType=INTEGER},
+        start_tier=#{startTier,jdbcType=INTEGER}, end_tier=#{endTier,jdbcType=INTEGER},
+        trade_type=#{tradeType,jdbcType=NVARCHAR}, company=#{company,jdbcType=NVARCHAR}, weight_type=#{weightType,jdbcType=NVARCHAR}, size_type=#{sizeType,jdbcType=NVARCHAR}, container_type=#{containerType,jdbcType=NVARCHAR},
+        work_rule=#{workRule,jdbcType=NVARCHAR}, auto_delete=#{autoDelete,jdbcType=NVARCHAR}, color=#{color,jdbcType=NVARCHAR}, yard_orientation=#{yardOrientation,jdbcType=TINYINT},
+        updated_at=GETDATE()
     WHERE id=#{id}
   </update>
 
