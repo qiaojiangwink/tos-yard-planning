@@ -104,7 +104,12 @@ const props = defineProps({
 const emit = defineEmits(['back'])
 
 const yardName = computed(() => props.data?.name || props.data?.yard?.yardName || '堆场详情')
-const orientation = computed(() => props.data?.orientation || 'landscape')
+const orientation = computed(() => {
+  // 优先使用新的 yardOrientation 数字字段，缺失时默认为0
+  if (typeof props.data?.yardOrientation === 'number') return props.data.yardOrientation
+  if (typeof props.data?.yard?.yardOrientation === 'number') return props.data.yard.yardOrientation
+  return 0
+})
 const yard = computed(() => props.data?.yard || {})
 
 const selectedPosition = ref('')
@@ -113,15 +118,14 @@ const selectedContainers = ref([])
 // 生成详细的集装箱数据
 const containerData = computed(() => {
   const data = new Map()
-  const r = yard.value.rows || 0
-  const c = yard.value.cols || 0
   const tiers = yard.value.tiers || 3
-  const oddCols = Math.ceil(c/2)
+  const orientationValue = orientation.value
+  const { cols, rows } = getGridConfigUtil(yard.value, orientationValue)
   
-  for (let row = 1; row <= r; row++) {
-    for (let col = 1; col <= oddCols; col++) {
-      const bayNumber = col * 2 - 1
-      const key = `R${row}-C${bayNumber}`
+  for (let row = 1; row <= rows; row++) {
+    for (let col = 1; col <= cols; col++) {
+      const { bayNumber, rowNumber } = calculateBayRow(col - 1, row - 1, orientationValue, yard.value)
+      const key = `R${rowNumber}-C${bayNumber}`
       const containers = []
       
       // 随机生成该位置的箱子（0-3层）
@@ -158,18 +162,17 @@ function generateContainerNumber() {
   return `${prefix}${numbers}${checkDigit}`
 }
 
+import { getGridConfig, getGridConfigUtil, calculateBayRow } from '@/utils/yardOrientation'
+
 // 总览网格样式
 const overviewGridStyle = computed(() => {
-  const isPortrait = orientation.value === 'portrait'
-  const oddCols = Math.ceil((yard.value.cols || 0) / 2)
-  const rows = yard.value.rows || 0
-  const cols = isPortrait ? rows : oddCols
-  const gridRows = isPortrait ? oddCols : rows
+  const orientationValue = orientation.value
+  const { cols, rows } = getGridConfigUtil(yard.value, orientationValue)
   
   return {
     display: 'grid',
     gridTemplateColumns: `repeat(${cols}, 40px)`,
-    gridTemplateRows: `repeat(${gridRows}, 30px)`,
+    gridTemplateRows: `repeat(${rows}, 30px)`,
     gap: '2px',
     justifyContent: 'center',
     margin: '16px 0'
@@ -179,14 +182,13 @@ const overviewGridStyle = computed(() => {
 // 总览网格数据
 const overviewCells = computed(() => {
   const list = []
-  const r = yard.value.rows || 0
-  const c = yard.value.cols || 0
-  const oddCols = Math.ceil(c/2)
+  const orientationValue = orientation.value
+  const { cols, rows } = getGridConfigUtil(yard.value, orientationValue)
   
-  for (let row = 1; row <= r; row++) {
-    for (let col = 1; col <= oddCols; col++) {
-      const bayNumber = col * 2 - 1
-      const key = `R${row}-C${bayNumber}`
+  for (let row = 1; row <= rows; row++) {
+    for (let col = 1; col <= cols; col++) {
+      const { bayNumber, rowNumber } = calculateBayRow(col - 1, row - 1, orientationValue, yard.value)
+      const key = `R${rowNumber}-C${bayNumber}`
       const containers = containerData.value.get(key) || []
       const hasContainer = containers.length > 0
       const isEmpty = containers.length > 0 ? containers.every(c => c.isEmpty) : false
@@ -220,7 +222,7 @@ function selectPosition(cell) {
 // 获取位置的贝位
 function getPositionBay(position) {
   const match = position.match(/R\d+-C(\d+)/)
-  return match ? formatLabel(parseInt(match[1]) * 2 - 1) : '-'
+  return match ? formatLabel(parseInt(match[1])) : '-'
 }
 
 // 获取位置的排号

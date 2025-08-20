@@ -175,6 +175,14 @@
 
 <script setup>
 import {computed, ref, onMounted, onUnmounted} from 'vue'
+// 导入四方向工具类
+import { 
+  getBayNumbers as getBayNumbersUtil, 
+  getRowNumbers as getRowNumbersUtil, 
+  getGridConfig as getGridConfigUtil, 
+  YARD_ORIENTATIONS,
+  calculateBayRow
+} from '@/utils/yardOrientation'
 
 const props = defineProps({
   designData: {
@@ -205,7 +213,7 @@ const planningForm = ref({
   yardName: '',
   tradeType: '内贸',
   company: '',
-  weightType: '空重',
+  weightType: '空',
   sizeType: '20GP',
   containerType: '20GP',
   startBay: '',
@@ -301,7 +309,8 @@ function finishSelection() {
     x: snapped.left,
     y: snapped.top,
     width: snapped.width,
-    height: snapped.height
+    height: snapped.height,
+    yardOrientation: yardItem.yardOrientation ?? 0
   }
   // 自动识别：起止贝、起止排
   planningForm.value.startBay = snapped.startBay
@@ -387,22 +396,24 @@ function snapSelectionToGrid(item, minX, minY, maxX, maxY) {
   const snappedWidth = (endCol - startCol + 1) * bayCellSize
   const snappedHeight = (endRow - startRow + 1) * rowCellSize
 
-  // 计算贝/排（与方向一致）
-  const isPortrait = item.orientation === 'portrait'
-  let startBayNum, endBayNum, startRowNum, endRowNum
-  if (isPortrait) {
-    // portrait：贝沿行方向（rows）；排沿列方向（cols）
-    startBayNum = (startRow + 1) * 2 - 1
-    endBayNum = (endRow + 1) * 2 - 1
-    startRowNum = startCol + 1
-    endRowNum = endCol + 1
-  } else {
-    // landscape：贝沿列方向（cols）；排沿行方向（rows）
-    startBayNum = (startCol + 1) * 2 - 1
-    endBayNum = (endCol + 1) * 2 - 1
-    startRowNum = startRow + 1
-    endRowNum = endRow + 1
-  }
+  // 使用四方向工具计算贝排范围
+  const yard = item.yard || item
+  const orientation = item.yardOrientation ?? 0
+  
+  // 计算各个角落的贝排号
+  const startTopLeft = calculateBayRow(startCol, startRow, orientation, yard)
+  const endTopLeft = calculateBayRow(endCol, startRow, orientation, yard)
+  const startBottomRight = calculateBayRow(startCol, endRow, orientation, yard)
+  const endBottomRight = calculateBayRow(endCol, endRow, orientation, yard)
+  
+  // 找出贝/排的最小最大值
+  const bayNumbers = [startTopLeft.bayNumber, endTopLeft.bayNumber, startBottomRight.bayNumber, endBottomRight.bayNumber]
+  const rowNumbers = [startTopLeft.rowNumber, endTopLeft.rowNumber, startBottomRight.rowNumber, endBottomRight.rowNumber]
+  
+  const startBayNum = Math.min(...bayNumbers)
+  const endBayNum = Math.max(...bayNumbers)
+  const startRowNum = Math.min(...rowNumbers)
+  const endRowNum = Math.max(...rowNumbers)
 
   return {
     left: snappedLeft,
@@ -430,6 +441,7 @@ async function savePlanningRegion() {
   const regionData = {
     ...planningForm.value,
     ...selectedRegion.value,
+    yardOrientation: selectedRegion.value?.yardOrientation ?? null,
     designId: designInfo.value.designName, // 暂时使用方案名作为ID
     color: getRandomColor()
   }
@@ -539,16 +551,12 @@ const canvasStyle = computed(() => ({
 // 获取堆场样式（自适应填满容器但不溢出）
 function getYardStyle(item) {
   const yard = item.yard || item
-  const isPortrait = item.orientation === 'portrait'
-  const oddCols = Math.ceil((yard?.cols || 0) / 2)
-  const rows = yard?.rows || 0
-  // 与 YardDesigner 一致的映射：
-  const bayDirection = isPortrait ? rows : oddCols
-  const rowDirection = isPortrait ? oddCols : rows
+  const orientation = item.yardOrientation ?? 0
+  const { cols, rows } = getGridConfigUtil(yard, orientation)
   const bayCellSize = 32
   const rowCellSize = 20
-  const gridWidth = bayDirection * bayCellSize
-  const gridHeight = rowDirection * rowCellSize
+  const gridWidth = cols * bayCellSize
+  const gridHeight = rows * rowCellSize
 
   // 增大左上角标注留白，给按钮区更多空间
   const leftLabel = 36 // from 30 -> 36
@@ -573,113 +581,87 @@ function getYardStyle(item) {
 
 function getGridStyle(item) {
   const yard = item.yard || item
-  const isPortrait = item.orientation === 'portrait'
-  const oddCols = Math.ceil((yard?.cols || 0) / 2)
-  const rows = yard?.rows || 0
-  // 与 YardDesigner 一致的映射：
-  const bayDirection = isPortrait ? rows : oddCols
-  const rowDirection = isPortrait ? oddCols : rows
+  const orientation = item.yardOrientation ?? 0
+  const { cols, rows } = getGridConfigUtil(yard, orientation)
   const bayCellSize = 32
   const rowCellSize = 20
   return {
     position: 'absolute',
-    left: '36px', // 与 getYardStyle 的 leftLabel 对齐
-    top: '32px',  // 与 getYardStyle 的 topLabel 对齐
+    left: '36px',
+    top: '32px',
     display: 'grid',
-    gridTemplateColumns: `repeat(${bayDirection}, ${bayCellSize}px)`,
-    gridTemplateRows: `repeat(${rowDirection}, ${rowCellSize}px)`,
-    gap: '0px', // 移除间距，确保对齐
+    gridTemplateColumns: `repeat(${cols}, ${bayCellSize}px)`,
+    gridTemplateRows: `repeat(${rows}, ${rowCellSize}px)`,
+    gap: '0px',
     pointerEvents: 'none',
     zIndex: 1,
     justifyContent: 'start',
     alignContent: 'start',
-    backgroundColor: 'transparent' // 移除背景，避免重叠
+    backgroundColor: 'transparent'
   }
 }
 
 function getBayLabelsStyle(item) {
   const yard = item.yard || item
-  const isPortrait = item.orientation === 'portrait'
-  const oddCols = Math.ceil((yard?.cols || 0) / 2)
-  const rows = yard?.rows || 0
-  const bayCount = isPortrait ? rows : oddCols
+  const orientation = item.yardOrientation ?? 0
+  const { cols } = getGridConfigUtil(yard, orientation)
   const bayCellSize = 32
   return {
     position: 'absolute',
-    left: '36px', // 与网格左边界完全对齐
-    top: '8px', // 调整顶部偏移，确保标签居中对齐网格列
+    left: '36px',
+    top: '8px',
     display: 'grid',
-    gridTemplateColumns: `repeat(${bayCount}, ${bayCellSize}px)`,
-    gap: '0px', // 无间距确保对齐
+    gridTemplateColumns: `repeat(${cols}, ${bayCellSize}px)`,
+    gap: '0px',
     zIndex: 2
   }
 }
 
 function getRowLabelsStyle(item) {
   const yard = item.yard || item
-  const isPortrait = item.orientation === 'portrait'
-  const oddCols = Math.ceil((yard?.cols || 0) / 2)
-  const rows = yard?.rows || 0
-  const rowCount = isPortrait ? oddCols : rows
+  const orientation = item.yardOrientation ?? 0
+  const { rows } = getGridConfigUtil(yard, orientation)
   const rowCellSize = 20
   return {
     position: 'absolute',
-    left: '8px', // 调整左侧偏移，确保标签居中对齐网格行
-    top: '32px', // 与网格顶部边界完全对齐
+    left: '8px',
+    top: '32px',
     display: 'grid',
-    gridTemplateRows: `repeat(${rowCount}, ${rowCellSize}px)`,
-    gap: '0px', // 无间距确保对齐
+    gridTemplateRows: `repeat(${rows}, ${rowCellSize}px)`,
+    gap: '0px',
     zIndex: 2
   }
 }
 
-// 获取贝位号码（根据方向正确显示）
+// 获取贝位号码（统一使用工具类）
 function getBayNumbers(item) {
   const yard = item.yard || item
-  const isPortrait = item.orientation === 'portrait'
-  const oddCols = Math.ceil((yard?.cols || 0) / 2)
-  const rows = yard?.rows || 0
-  const bayCount = isPortrait ? rows : oddCols  // 贝方向的格子数
-
-  const numbers = []
-  for (let i = 1; i <= bayCount; i++) {
-    numbers.push(i * 2 - 1) // 奇数贝位：1,3,5,7...
-  }
-  return numbers
+  const orientation = item.yardOrientation ?? 0
+  return getBayNumbersUtil(yard, orientation)
 }
 
-// 获取排号码（根据方向正确显示）
+// 获取排号码（统一使用工具类）
 function getRowNumbers(item) {
   const yard = item.yard || item
-  const isPortrait = item.orientation === 'portrait'
-  const oddCols = Math.ceil((yard?.cols || 0) / 2)
-  const rows = yard?.rows || 0
-  const rowCount = isPortrait ? oddCols : rows  // 排方向的格子数
-
-  const numbers = []
-  for (let i = 1; i <= rowCount; i++) {
-    numbers.push(i)
-  }
-  return numbers
+  const orientation = item.yardOrientation ?? 0
+  return getRowNumbersUtil(yard, orientation)
 }
 
 function formatLabel(n) {
   return String(n).padStart(2, '0')
 }
 
-// 计算网格行列（考虑 portrait 旋转）
+// 计算网格行列（使用工具类配置）
 function getGridConfig(item) {
   const yard = item.yard || item
-  const baseCols = Number(yard?.cols) || 0
-  const baseRows = Number(yard?.rows) || 0
-  const isPortrait = item.orientation === 'portrait'
-  const oddCols = Math.ceil(baseCols / 2)
-  // 与 YardDesigner 对齐：portrait 时列=rows，行=oddCols；landscape 时列=oddCols，行=baseRows。
+  const orientation = item.yardOrientation ?? 0
+  const gridConfig = getGridConfigUtil(yard, orientation)
+  
   return {
-    cols: Math.max(1, isPortrait ? baseRows : oddCols),
-    rows: Math.max(1, isPortrait ? oddCols : baseRows),
-    totalCols: baseCols,
-    totalRows: baseRows,
+    cols: gridConfig.cols,
+    rows: gridConfig.rows,
+    totalCols: Number(yard?.cols) || 0,
+    totalRows: Number(yard?.rows) || 0,
     tiers: Number(yard?.tiers) || 6
   }
 }
@@ -690,6 +672,8 @@ function getGridConfig(item) {
 function getGridCells(item) {
   const {cols, rows, totalCols, tiers} = getGridConfig(item)
   const cells = []
+  const orientation = item.yardOrientation ?? 0
+  const yard = item.yard || item
 
   // 为每个堆场生成一致的随机种子（基于堆场名称）
   const yardName = item.yard?.yardName || item.yardName || 'default'
@@ -698,8 +682,8 @@ function getGridCells(item) {
 
   for (let r = 1; r <= rows; r++) {
     for (let c = 1; c <= cols; c++) {
-      const bayNumber = item.orientation === 'portrait' ? r * 2 - 1 : c * 2 - 1
-      const rowNumber = item.orientation === 'portrait' ? c : r
+      // 使用工具类计算贝位排号
+      const { bayNumber, rowNumber } = calculateBayRow(c - 1, r - 1, orientation, yard)
       const key = `R${rowNumber}-C${bayNumber}`
 
       // 使用确定性随机数生成状态
@@ -755,7 +739,8 @@ function openYardDetails(item) {
       rows: totalRows,
       tiers: tiers
     },
-    orientation: item.orientation || 'landscape',
+    orientation: item.yardOrientation ?? 0,
+    yardOrientation: item.yardOrientation ?? 0,
     position: {
       x: item.x || 0,
       y: item.y || 0
@@ -824,13 +809,20 @@ onMounted(() => {
       showGrid: !!layout?.showGrid
     }
 
+    // 规范化：确保每个画布堆场项都有数字方向 yardOrientation
+    function normalizeYardItem(item) {
+      const yardOrientation = typeof item?.yardOrientation === 'number'
+        ? item.yardOrientation
+        : 0
+      return { ...item, yardOrientation }
+    }
     // 优先使用解析后的 layout
     if (layout?.yards) {
-      placedYards.value = layout.yards
+      placedYards.value = layout.yards.map(normalizeYardItem)
     } else if (data.yards) {
-      placedYards.value = data.yards
+      placedYards.value = data.yards.map(normalizeYardItem)
     } else if (data.placedYards) {
-      placedYards.value = data.placedYards
+      placedYards.value = data.placedYards.map(normalizeYardItem)
     } else {
       placedYards.value = []
     }

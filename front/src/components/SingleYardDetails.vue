@@ -71,7 +71,18 @@ const props = defineProps({
 })
 
 const yardName = computed(() => props.data?.name || props.data?.yard?.yardName || '堆场详情')
-const orientation = computed(() => props.data?.orientation || 'landscape')
+const orientation = computed(() => {
+  // 优先使用新的 yardOrientation 数字字段，缺失时默认为0（上贝左排）
+  if (typeof props.data?.yardOrientation === 'number') {
+    return props.data.yardOrientation
+  }
+  // 如果是方案数据，也检查堆场的 yardOrientation
+  if (typeof props.data?.yard?.yardOrientation === 'number') {
+    return props.data.yard.yardOrientation
+  }
+  // 默认方向
+  return 0
+})
 const yard = computed(() => props.data?.yard || {})
 
 const detailsScale = ref(1)
@@ -80,39 +91,17 @@ const canvasStyle = computed(() => ({
   transformOrigin: '0 0',
 }))
 
-const gridStyle = computed(() => {
-  const isPortrait = orientation.value === 'portrait'
-  const oddCols = Math.ceil((yard.value.cols || 0) / 2)
-  const rows = yard.value.rows || 0
-  const cols = isPortrait ? rows : oddCols
-  const gridRows = isPortrait ? oddCols : rows
-  
-  // 动态计算单元格尺寸，确保所有格子都能在容器内显示，不会重叠
-  const maxCellWidth = Math.max(16, Math.min(40, Math.floor((window.innerWidth - 200) / cols)))
-  const maxCellHeight = Math.max(12, Math.min(30, Math.floor((window.innerHeight - 300) / gridRows)))
-  
-  return {
-    display: 'grid',
-    gridTemplateColumns: `repeat(${cols}, ${maxCellWidth}px)`,
-    gridTemplateRows: `repeat(${gridRows}, ${maxCellHeight}px)`,
-    gap: '4px',
-    width: 'max-content',
-    height: 'max-content',
-    overflow: 'visible',
-    justifyContent: 'center',
-    alignContent: 'center'
-  }
-})
+import { getGridConfig, getGridConfigUtil, calculateBayRow, getBayNumbers, getBayNumbersUtil, getRowNumbers, getRowNumbersUtil } from '@/utils/yardOrientation'
 
 const cells = computed(() => {
   const list = []
-  const r = yard.value.rows || 0
-  const c = yard.value.cols || 0
-  const oddCols = Math.ceil(c/2)
-  for (let row=1; row<=r; row++){
-    for (let col=1; col<=oddCols; col++){
-      const bayNumber = col*2 - 1
-      const key = `R${row}-C${bayNumber}`
+  const orientationValue = orientation.value
+  const { cols, rows } = getGridConfigUtil(yard.value, orientationValue)
+  
+  for (let row=1; row<=rows; row++){
+    for (let col=1; col<=cols; col++){
+      const { bayNumber, rowNumber } = calculateBayRow(col - 1, row - 1, orientationValue, yard.value)
+      const key = `R${rowNumber}-C${bayNumber}`
       const hasContainer = Math.random() > 0.3
       const isEmpty = hasContainer ? Math.random() > 0.6 : false
       const isDoubleBay = hasContainer ? Math.random() > 0.9 : false
@@ -127,7 +116,7 @@ const cells = computed(() => {
         weight: (2+Math.random()*25).toFixed(1),
         owner: '示例'
       }))
-      list.push({ key, hasContainer, isEmpty, isDoubleBay, containers, row, bay: bayNumber })
+      list.push({ key, hasContainer, isEmpty, isDoubleBay, containers, row: rowNumber, bay: bayNumber })
     }
   }
   return list
@@ -136,7 +125,8 @@ const cells = computed(() => {
 function openContainerDetails(cell){
   const payload = {
     name: yardName.value,
-    orientation: orientation.value,
+    orientation: orientation.value, // 直接使用数字方向
+    yardOrientation: orientation.value, // 确保传递数字方向值
     yard: yard.value,
     position: cell.key,
     containers: cell.containers
@@ -146,15 +136,43 @@ function openContainerDetails(cell){
   emit('containers', payload)
 }
 const rowNumbers = computed(()=>{
-  const rows = yard.value.rows || 0
-  return Array.from({length: rows}, (_,i)=> i+1)
+  const orientationValue = orientation.value
+  return getRowNumbersUtil(yard.value, orientationValue)
 })
 const bayNumbers = computed(()=>{
-  const cols = yard.value.cols || 0
-  const oddCols = Math.ceil(cols/2)
-  return Array.from({length: oddCols}, (_,i)=> i*2+1)
+  const orientationValue = orientation.value
+  return getBayNumbersUtil(yard.value, orientationValue)
 })
 function formatLabel(n){ return String(n).padStart(2,'0') }
+
+// 根据四方向重构网格样式
+const gridStyle = computed(() => {
+  if (!yard.value || !Object.keys(yard.value).length) return { display: 'none' }
+  
+  const orientationValue = orientation.value
+  const { cols, rows } = getGridConfigUtil(yard.value, orientationValue)
+  
+  const parentWidth = window.innerWidth - 280
+  const parentHeight = window.innerHeight - 200
+  const maxCellWidth = Math.floor(parentWidth / cols) - 1
+  const maxCellHeight = Math.floor(parentHeight / rows) - 1
+  const cellSize = Math.min(maxCellWidth, maxCellHeight, 24)
+  
+  return {
+    display: 'grid',
+    position: 'relative',
+    padding: '16px',
+    gridTemplateColumns: `repeat(${cols}, ${cellSize}px)`,
+    gridTemplateRows: `repeat(${rows}, ${cellSize}px)`,
+    gap: '1px',
+    background: '#f3f4f6',
+    borderRadius: '6px',
+    border: '1px solid #e5e7eb',
+    justifyContent: 'center',
+    alignContent: 'center',
+    maxWidth: `${cols * (cellSize + 1) + 32}px`
+  }
+})
 </script>
 
 <style scoped>

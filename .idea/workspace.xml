@@ -4,12 +4,19 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="cdc33465-64cb-4efa-94d8-26c262c3c034" name="更改" comment="堆场初版本">
+    <list default="true" id="cdc33465-64cb-4efa-94d8-26c262c3c034" name="更改" comment="feat(Back/Front):增加堆场规划功能并优化跨域配置&#10;&#10;- 在后端：修改跨域配置，允许本地开发环境访问&#10;- 在前端：实现堆场规划功能，包括区域选择、表单输入和保存规划&#10;- 新增规划区域显示和隐藏功能&#10;- 优化布局详情页面样式，增加工具按钮">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Back/src/main/java/com/wink/back/BackApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/Back/src/main/java/com/wink/back/BackApplication.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Back/src/main/java/com/wink/back/controller/YardBayController.java" beforeDir="false" afterPath="$PROJECT_DIR$/Back/src/main/java/com/wink/back/controller/YardBayController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Back/src/main/java/com/wink/back/dto/YardLayoutDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/Back/src/main/java/com/wink/back/dto/YardLayoutDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Back/src/main/java/com/wink/back/entity/YardLayout.java" beforeDir="false" afterPath="$PROJECT_DIR$/Back/src/main/java/com/wink/back/entity/YardLayout.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Back/src/main/java/com/wink/back/entity/YardPlanRegion.java" beforeDir="false" afterPath="$PROJECT_DIR$/Back/src/main/java/com/wink/back/entity/YardPlanRegion.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Back/src/main/resources/data.sql" beforeDir="false" afterPath="$PROJECT_DIR$/Back/src/main/resources/data.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Back/src/main/resources/mappers/YardPlanRegionMapper.xml" beforeDir="false" afterPath="$PROJECT_DIR$/Back/src/main/resources/mappers/YardPlanRegionMapper.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/front/src/components/ContainerDetails.vue" beforeDir="false" afterPath="$PROJECT_DIR$/front/src/components/ContainerDetails.vue" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/front/src/components/LayoutDetails.vue" beforeDir="false" afterPath="$PROJECT_DIR$/front/src/components/LayoutDetails.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/front/src/components/SingleYardDetails.vue" beforeDir="false" afterPath="$PROJECT_DIR$/front/src/components/SingleYardDetails.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/front/src/components/YardDesigner.vue" beforeDir="false" afterPath="$PROJECT_DIR$/front/src/components/YardDesigner.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/front/src/components/YardDetailView.vue" beforeDir="false" afterPath="$PROJECT_DIR$/front/src/components/YardDetailView.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/front/vite.config.js" beforeDir="false" afterPath="$PROJECT_DIR$/front/vite.config.js" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -32,35 +39,35 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "RequestMappingsPanelOrder0": "0",
-    "RequestMappingsPanelOrder1": "1",
-    "RequestMappingsPanelWidth0": "75",
-    "RequestMappingsPanelWidth1": "75",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "Spring Boot.BackApplication.executor": "Run",
-    "git-widget-placeholder": "master",
-    "jdk.selected.JAVA_MODULE": "1.8",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "D:/JSTDN/TOS",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_interpreter_path": "node",
-    "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "模块",
-    "project.structure.proportion": "0.15",
-    "project.structure.side.proportion": "0.23696145",
-    "settings.editor.selected.configurable": "configurable.group.other",
-    "ts.external.directory.path": "D:\\Tool\\IDEA\\IntelliJ IDEA 2024.1.7\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external",
-    "vue.rearranger.settings.migration": "true",
-    "应用程序.Main.executor": "Run"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;RequestMappingsPanelOrder0&quot;: &quot;0&quot;,
+    &quot;RequestMappingsPanelOrder1&quot;: &quot;1&quot;,
+    &quot;RequestMappingsPanelWidth0&quot;: &quot;75&quot;,
+    &quot;RequestMappingsPanelWidth1&quot;: &quot;75&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;Spring Boot.BackApplication.executor&quot;: &quot;Run&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;jdk.selected.JAVA_MODULE&quot;: &quot;1.8&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;D:/JSTDN/TOS&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_interpreter_path&quot;: &quot;node&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;模块&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.23696145&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;configurable.group.other&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;D:\\Tool\\IDEA\\IntelliJ IDEA 2024.1.7\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;,
+    &quot;应用程序.Main.executor&quot;: &quot;Run&quot;
   }
-}]]></component>
+}</component>
   <component name="RunManager" selected="Spring Boot.BackApplication">
     <configuration name="Main" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="com.wink.Main" />
@@ -117,7 +124,7 @@
       <workItem from="1754871256374" duration="22182000" />
       <workItem from="1755043661423" duration="13649000" />
       <workItem from="1755130608337" duration="35412000" />
-      <workItem from="1755475786580" duration="21050000" />
+      <workItem from="1755475786580" duration="30341000" />
     </task>
     <task id="LOCAL-00001" summary="堆场初版本">
       <option name="closed" value="true" />
@@ -127,7 +134,15 @@
       <option name="project" value="LOCAL" />
       <updated>1755482736589</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="feat(Back/Front):增加堆场规划功能并优化跨域配置&#10;&#10;- 在后端：修改跨域配置，允许本地开发环境访问&#10;- 在前端：实现堆场规划功能，包括区域选择、表单输入和保存规划&#10;- 新增规划区域显示和隐藏功能&#10;- 优化布局详情页面样式，增加工具按钮">
+      <option name="closed" value="true" />
+      <created>1755567936827</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1755567936827</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -135,6 +150,7 @@
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="堆场初版本" />
-    <option name="LAST_COMMIT_MESSAGE" value="堆场初版本" />
+    <MESSAGE value="feat(Back/Front):增加堆场规划功能并优化跨域配置&#10;&#10;- 在后端：修改跨域配置，允许本地开发环境访问&#10;- 在前端：实现堆场规划功能，包括区域选择、表单输入和保存规划&#10;- 新增规划区域显示和隐藏功能&#10;- 优化布局详情页面样式，增加工具按钮" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat(Back/Front):增加堆场规划功能并优化跨域配置&#10;&#10;- 在后端：修改跨域配置，允许本地开发环境访问&#10;- 在前端：实现堆场规划功能，包括区域选择、表单输入和保存规划&#10;- 新增规划区域显示和隐藏功能&#10;- 优化布局详情页面样式，增加工具按钮" />
   </component>
 </project>

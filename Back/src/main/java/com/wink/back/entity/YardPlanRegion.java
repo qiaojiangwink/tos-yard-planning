@@ -33,11 +33,14 @@ public class YardPlanRegion {
     
     // 显示属性
     private String color;
+
+    // 新增：规划区域可选方向（覆盖设计器或堆场设计方向）0-3，允许为 null
+    private Integer yardOrientation;
     
     // 时间戳
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-    
+
     public YardPlanRegion() {}
     
     public YardPlanRegion(String designId, String yardName, Integer x, Integer y, 
@@ -107,6 +110,9 @@ public class YardPlanRegion {
     public String getContainerType() { return containerType; }
     public void setContainerType(String containerType) { this.containerType = containerType; }
 
+    public String getWorkRule() { return workRule; }
+    public void setWorkRule(String workRule) { this.workRule = workRule; }
+
     public String getRule() { return rule; }
     public void setRule(String rule) { this.rule = rule; }
 
@@ -115,6 +121,9 @@ public class YardPlanRegion {
 
     public String getColor() { return color; }
     public void setColor(String color) { this.color = color; }
+
+    public Integer getYardOrientation() { return yardOrientation; }
+    public void setYardOrientation(Integer yardOrientation) { this.yardOrientation = yardOrientation; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }

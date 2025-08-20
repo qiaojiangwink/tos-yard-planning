@@ -74,7 +74,7 @@
 
             <!-- 左侧 Y 轴 + 内容网格 -->
             <div class="matrix-body">
-              <div class="axis-left">
+              <div class="axis-left" :style="{ gridTemplateRows: `repeat(${tiersCount}, 24px)` }">
                 <div v-for="t in tiersCount" :key="'y-'+t" class="axis-y">{{ formatLabel(tiersCount - t + 1) }}</div>
               </div>
               <div class="cells-grid" :style="matrixCellsStyle">
@@ -109,7 +109,8 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
+import { getBayNumbers ,getBayNumbersUtil, getRowNumbers, getRowNumbersUtil, getGridConfig, getGridConfigUtil, calculateBayRow } from '@/utils/yardOrientation'
 
 const props = defineProps({
   data: { type: Object, default: () => ({}) }
@@ -140,19 +141,22 @@ const yard = computed(() => {
   }
 })
 
-// 新增：与方案库一致的方向映射
-const isPortrait = computed(() => props.data?.orientation === 'portrait')
+// 统一方向：优先使用 yardOrientation 数字字段
+const orientation = computed(() => {
+  if (typeof props.data?.yardOrientation === 'number') return props.data.yardOrientation
+  if (typeof props.data?.yard?.yardOrientation === 'number') return props.data.yard.yardOrientation
+  // 默认方向为0
+  return 0
+})
+
+// 四方向：通过工具获取网格列/行
 const bayDirectionCount = computed(() => {
-  const cols = yard.value.cols || 10
-  const rows = yard.value.rows || 8
-  const oddCols = Math.ceil(cols / 2)
-  return isPortrait.value ? rows : oddCols
+  const { cols } = getGridConfigUtil(yard.value, orientation.value)
+  return cols
 })
 const rowDirectionCount = computed(() => {
-  const cols = yard.value.cols || 10
-  const rows = yard.value.rows || 8
-  const oddCols = Math.ceil(cols / 2)
-  return isPortrait.value ? oddCols : rows
+  const { rows } = getGridConfigUtil(yard.value, orientation.value)
+  return rows
 })
 
 const selectedBay = ref(null)
@@ -200,15 +204,14 @@ const cells = computed(() => {
   const list = []
   const baseRows = yard.value.rows || 8
   const baseCols = yard.value.cols || 10
-  const oddCols = Math.ceil(baseCols / 2)
-  const bayCount = isPortrait.value ? baseRows : oddCols
-  const rowCount = isPortrait.value ? oddCols : baseRows
+  const { cols, rows } = getGridConfigUtil(yard.value, orientation.value)
+  const bayCount = cols
+  const rowCount = rows
   const nameSeed = props.data?.yardName || props.data?.name || 'default'
   const rng = createSeededRandom(hashCode(nameSeed))
   for (let r = 1; r <= rowCount; r++) {
     for (let c = 1; c <= bayCount; c++) {
-      const bayNumber = isPortrait.value ? r * 2 - 1 : c * 2 - 1
-      const rowNumber = isPortrait.value ? c : r
+      const { bayNumber, rowNumber } = calculateBayRow(c - 1, r - 1, orientation.value, yard.value)
       const key = `R${rowNumber}-C${bayNumber}`
       const hasContainer = rng() > 0.3
       const isEmpty = hasContainer ? rng() > 0.6 : false
@@ -405,8 +408,8 @@ button:hover { border-color: #93c5fd66; background: linear-gradient(180deg, rgba
 .axis-top-items { display: grid; grid-auto-flow: column; grid-auto-columns: 80px; justify-content: start; gap: 0; }
 .axis-top .axis-x { font-size: 10px; color: #cbd5e1; text-align: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 2px; height: 16px; line-height: 16px; }
 .matrix-body { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
-.axis-left { display: grid; grid-template-rows: repeat(var(--tiers, 6), 18px); gap: 0; align-content: start; }
-.axis-left .axis-y { font-size: 10px; color: #cbd5e1; text-align: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 2px; height: 18px; line-height: 18px; width: 30px; }
+.axis-left { display: grid; gap: 0; align-content: start; }
+.axis-left .axis-y { font-size: 10px; color: #cbd5e1; text-align: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 2px; height: 24px; line-height: 24px; width: 30px; }
 .cells-grid { background: #1f2937; border: 1px solid rgba(255,255,255,0.08); border-radius: 4px; padding: 4px; }
 .slot-cell { width: 80px; height: 24px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); display: flex; align-items: center; justify-content: center; position: relative; font-size: 10px; }
 .slot-cell .slot-dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; }

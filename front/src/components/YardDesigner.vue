@@ -82,11 +82,11 @@
             <div class="yard-header">
               <span class="yard-name">{{ item.yard.yardName }}</span>
               <div class="yard-actions">
-                <button @click="rotateYard(item)" class="rotate-btn" title="旋转堆场">⟲</button>
+                <button @click="rotateYard(item)" class="rotate-btn" :title="`旋转堆场（当前：${orientationLabel(item.yardOrientation)}）`">⟲</button>
                 <button @click="removeYard(item)" class="remove-btn">×</button>
               </div>
             </div>
-            <div class="yard-grid" :style="getYardGridStyle(item.yard, item.orientation)">
+            <div class="yard-grid" :style="getYardGridStyle(item.yard, item.yardOrientation)">
               <div
                 v-for="cell in getYardCells(item.yard)"
                 :key="cell.key"
@@ -95,7 +95,7 @@
               ></div>
             </div>
             <div class="yard-footer">
-              {{ item.yard.cols }}×{{ item.yard.rows }}×{{ item.yard.tiers }}
+              {{ item.yard.cols }}×{{ item.yard.rows }}×{{ item.yard.tiers }} ｜ 方向：{{ orientationLabel(item.yardOrientation) }}
             </div>
           </div>
         </div>
@@ -137,6 +137,13 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+// 导入四方向工具类
+import { 
+  YARD_ORIENTATIONS,
+  getBayNumbers, 
+  getRowNumbers, 
+  getGridConfig
+} from '@/utils/yardOrientation'
 
 const emit = defineEmits(['back'])
 
@@ -199,22 +206,28 @@ function handleDrop(event) {
   const x = (event.clientX - rect.left) / canvasScale.value
   const y = (event.clientY - rect.top) / canvasScale.value
   
-  // 默认横放(landscape)或根据shift键决定竖放(portrait)  
-  const isPortrait = event.shiftKey
-  const orientation = isPortrait ? 'portrait' : 'landscape'
+  // 方向：默认0（上贝左排），按住shift切换1（上排左贝）
+  const yardOrientation = event.shiftKey ? 1 : 0
   
-  // 根据方向计算显示尺寸
-  const baseWidth = Math.max(200, yardData.cols * 12 + 40)
-  const baseHeight = Math.max(150, yardData.rows * 8 + 60)
+  // 根据方向计算显示尺寸（用网格配置推导）
+  const grid0 = getGridConfig(yardData, yardOrientation)
+  const bayCellSize = 32
+  const rowCellSize = 20
+  const gridWidth = grid0.cols * bayCellSize
+  const gridHeight = grid0.rows * rowCellSize
+  const leftLabel = 36
+  const topLabel = 32
+  const totalWidth = gridWidth + leftLabel + 12
+  const totalHeight = gridHeight + topLabel + 12
   
   const newItem = {
     id: Date.now() + Math.random(),
     yard: yardData,
     x: Math.max(0, x - 60),
     y: Math.max(0, y - 30),
-    width: isPortrait ? baseHeight : baseWidth,
-    height: isPortrait ? baseWidth : baseHeight,
-    orientation: orientation
+    width: totalWidth,
+    height: totalHeight,
+    yardOrientation
   }
   
   placedYards.value.push(newItem)
@@ -260,14 +273,21 @@ function removeYard(item) {
 
 function rotateYard(item){
   if (!item) return
-  // 切换方向
-  const nextOrientation = item.orientation === 'portrait' ? 'landscape' : 'portrait'
-  // 互换宽高
-  const prevWidth = item.width
-  const prevHeight = item.height
-  item.width = prevHeight
-  item.height = prevWidth
-  item.orientation = nextOrientation
+  // 在四个方向中循环：0 -> 1 -> 2 -> 3 -> 0
+  const currentOrientation = item.yardOrientation ?? 0
+  const nextOrientation = (currentOrientation + 1) % 4
+  item.yardOrientation = nextOrientation
+
+  // 根据新方向重新计算容器宽高（与 getYardStyle 计算一致）
+  const { cols, rows } = getGridConfig(item.yard, nextOrientation)
+  const bayCellSize = 32
+  const rowCellSize = 20
+  const gridWidth = cols * bayCellSize
+  const gridHeight = rows * rowCellSize
+  const leftLabel = 36
+  const topLabel = 32
+  item.width = gridWidth + leftLabel + 12
+  item.height = gridHeight + topLabel + 12
   
   // 边界约束，避免旋转后跑出画布
   const canvas = document.querySelector('.canvas')
@@ -284,15 +304,12 @@ function rotateYard(item){
 
 function getYardStyle(item) {
   const yard = item.yard
-  const isPortrait = item.orientation === 'portrait'
-  const cols = Math.ceil((yard?.cols || 0) / 2)
-  const rows = yard?.rows || 0
-  const bayDirection = isPortrait ? rows : cols
-  const rowDirection = isPortrait ? cols : rows
+  const orientation = item.yardOrientation ?? 0
+  const { cols, rows } = getGridConfig(yard, orientation)
   const bayCellSize = 32
   const rowCellSize = 20
-  const gridWidth = bayDirection * bayCellSize
-  const gridHeight = rowDirection * rowCellSize
+  const gridWidth = cols * bayCellSize
+  const gridHeight = rows * rowCellSize
   const leftLabel = 36
   const topLabel = 32
   const totalWidth = gridWidth + leftLabel + 12
@@ -312,12 +329,9 @@ function getYardStyle(item) {
   }
 }
 
-function getYardGridStyle(yard, orientation) {
-  const isPortrait = orientation === 'portrait'
-  const cols = Math.ceil((yard?.cols || 0) / 2)
-  const rows = yard?.rows || 0
-  const bayDirection = isPortrait ? rows : cols
-  const rowDirection = isPortrait ? cols : rows
+function getYardGridStyle(yard, yardOrientation) {
+  const orientation = typeof yardOrientation === 'number' ? yardOrientation : 0
+  const { cols, rows } = getGridConfig(yard, orientation)
   const bayCellSize = 32
   const rowCellSize = 20
   return {
@@ -326,8 +340,8 @@ function getYardGridStyle(yard, orientation) {
     left: '36px',
     top: '32px',
     padding: '0px', // 覆盖类样式的 padding:8px
-    gridTemplateColumns: `repeat(${bayDirection}, ${bayCellSize}px)`,
-    gridTemplateRows: `repeat(${rowDirection}, ${rowCellSize}px)`,
+    gridTemplateColumns: `repeat(${cols}, ${bayCellSize}px)`,
+    gridTemplateRows: `repeat(${rows}, ${rowCellSize}px)`,
     gap: '0px',
     justifyContent: 'start',
     alignContent: 'start'
@@ -349,16 +363,13 @@ function getYardCells(yard) {
   return cells
 }
 
-async function loadAvailableYards() {
-  try {
-    const response = await fetch('/api/yard-layout/list')
-    if (response.ok) {
-      availableYards.value = await response.json()
-    }
-  } catch (error) {
-    console.error('加载堆场列表失败:', error)
-  }
+// 增加：方向中文标签映射
+const ORIENTATION_TEXT = ['上贝左排','上排左贝','上贝右到左','上排倒序左贝']
+function orientationLabel(o){
+  const v = typeof o === 'number' ? o : 0
+  return ORIENTATION_TEXT[v] ?? '上贝左排'
 }
+
 
 // 弹窗相关方法
 function openSaveModal(){
@@ -461,13 +472,13 @@ function onSelectDesignChange(){
     console.log('加载的堆场数据:', layout?.yards)
     if (layout?.yards) {
       layout.yards.forEach((yard, idx) => {
-        console.log(`堆场 ${idx + 1}:`, yard.yard?.yardName, '方向:', yard.orientation)
+        console.log(`堆场 ${idx + 1}:`, yard.yard?.yardName, '方向:', yard.yardOrientation ?? 0)
       })
     }
     
-    placedYards.value = layout?.yards || []
-    canvasScale.value = layout?.scale ?? 1
-    showGrid.value = !!layout?.showGrid
+    placedYards.value = (layout?.yards || []).map(normalizeYardItem)
+     canvasScale.value = layout?.scale ?? 1
+     showGrid.value = !!layout?.showGrid
   }catch(e){ 
     console.error('布局数据格式错误:', e)
     alert('布局数据格式错误') 
@@ -482,44 +493,44 @@ onMounted(() => {
   if (preview){
     try{
       const data = JSON.parse(preview)
-      placedYards.value = data.yards || []
-      canvasScale.value = data.scale || 1
-      showGrid.value = !!data.showGrid
+      placedYards.value = (data.yards || []).map(normalizeYardItem)
+       canvasScale.value = data.scale || 1
+       showGrid.value = !!data.showGrid
     }catch{}
     localStorage.removeItem('yard-design-preview')
   }
 })
+ 
+// 规范化：确保每个画布堆场项都有数字方向，并按方向计算容器尺寸
+function normalizeYardItem(item){
+  const yardOrientation = typeof item?.yardOrientation === 'number' 
+    ? item.yardOrientation : 0
+  const { cols, rows } = getGridConfig(item.yard, yardOrientation)
+  const bayCellSize = 32
+  const rowCellSize = 20
+  const gridWidth = cols * bayCellSize
+  const gridHeight = rows * rowCellSize
+  const leftLabel = 36
+  const topLabel = 32
+  const width = gridWidth + leftLabel + 12
+  const height = gridHeight + topLabel + 12
+  return { ...item, yardOrientation, width, height }
+}
+
+// 删除重复的 loadAvailableYards 定义，保留一个
+async function loadAvailableYards() {
+  try {
+    const response = await fetch('/api/yard-layout/list')
+    if (response.ok) {
+      availableYards.value = await response.json()
+    }
+  } catch (error) {
+    console.error('加载堆场列表失败:', error)
+  }
+}
+
 </script>
-
 <style scoped>
-.yard-designer {
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background: radial-gradient(1200px 600px at -20% -20%, #1f2937 0%, #0b1220 60%, #070b14 100%);
-  color: #e5e7eb;
-}
-
-.designer-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 24px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-  background: rgba(15,23,42,0.3);
-}
-
-.designer-header h2 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.header-tools {
-  display: flex;
-  gap: 12px;
-}
-
 /* 适配下拉与背景的视觉冲突：半透明 + 边框 + 聚焦高亮 + 统一高度 */
 .header-tools .inline { 
   display: inline-flex; 
@@ -656,16 +667,32 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 12px;
-  background: rgba(15,23,42,0.5);
-  border-bottom: 1px solid rgba(255,255,255,0.1);
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.yard-name {
-  font-weight: 600;
-  font-size: 14px;
+/* 新增：使顶部标题与工具按钮同行 */
+.designer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+.designer-header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* 恢复丢失的删除按钮基础样式，替换掉无选择器的孤儿样式块 */
 .remove-btn {
   width: 20px;
   height: 20px;

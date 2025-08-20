@@ -21,37 +21,40 @@
     <result property="weightType" column="weight_type" />
     <result property="sizeType" column="size_type" />
     <result property="containerType" column="container_type" />
+    <result property="workRule" column="work_rule" />
     <result property="rule" column="work_rule" />
     <result property="autoDelete" column="auto_delete" />
     <result property="color" column="color" />
+    <result property="yardOrientation" column="yard_orientation" />
     <result property="createdAt" column="created_at" />
     <result property="updatedAt" column="updated_at" />
   </resultMap>
 
-  <insert id="insert" parameterType="com.wink.back.entity.YardPlanRegion">
+  <insert id="insert" parameterType="com.wink.back.entity.YardPlanRegion" useGeneratedKeys="true" keyProperty="id">
     INSERT INTO dbo.tos_yard_plan_region (
       design_id, yard_name, x, y, width, height,
       start_bay, end_bay, start_row, end_row, start_tier, end_tier,
-      trade_type, company, weight_type, size_type, container_type,
-      work_rule, auto_delete, color, created_at, updated_at
+      trade_type, company, weight_type, size_type, container_type, work_rule, auto_delete, color, yard_orientation,
+      created_at, updated_at
     ) VALUES (
       #{designId}, #{yardName}, #{x}, #{y}, #{width}, #{height},
       #{startBay}, #{endBay}, #{startRow}, #{endRow}, #{startTier}, #{endTier},
-      #{tradeType}, #{company}, #{weightType}, #{sizeType}, #{containerType},
-      #{rule}, #{autoDelete}, #{color}, GETDATE(), GETDATE()
+      #{tradeType}, #{company}, #{weightType}, #{sizeType}, #{containerType}, #{workRule}, #{autoDelete}, #{color}, #{yardOrientation},
+      #{createdAt}, #{updatedAt}
     )
   </insert>
 
   <update id="update" parameterType="com.wink.back.entity.YardPlanRegion">
-    UPDATE dbo.tos_yard_plan_region SET
-      yard_name = #{yardName},
-      x = #{x}, y = #{y}, width = #{width}, height = #{height},
-      start_bay = #{startBay}, end_bay = #{EndBay}, start_row = #{startRow}, end_row = #{endRow},
-      start_tier = #{startTier}, end_tier = #{endTier},
-      trade_type = #{tradeType}, company = #{company}, weight_type = #{weightType}, size_type = #{sizeType},
-      container_type = #{containerType}, work_rule = #{rule}, auto_delete = #{autoDelete},
-      color = #{color}, updated_at = GETDATE()
-    WHERE id = #{id}
+    UPDATE dbo.tos_yard_plan_region
+    SET design_id=#{designId}, yard_name=#{yardName},
+        x=#{x}, y=#{y}, width=#{width}, height=#{height},
+        start_bay=#{startBay}, end_bay=#{endBay},
+        start_row=#{startRow}, end_row=#{endRow},
+        start_tier=#{startTier}, end_tier=#{endTier},
+        trade_type=#{tradeType}, company=#{company}, weight_type=#{weightType}, size_type=#{sizeType}, container_type=#{containerType},
+        work_rule=#{workRule}, auto_delete=#{autoDelete}, color=#{color}, yard_orientation=#{yardOrientation},
+        updated_at=#{updatedAt}
+    WHERE id=#{id}
   </update>
 
   <delete id="delete" parameterType="long">
@@ -62,7 +65,7 @@
     SELECT id, design_id, yard_name, x, y, width, height,
            start_bay, end_bay, start_row, end_row, start_tier, end_tier,
            trade_type, company, weight_type, size_type, container_type,
-           work_rule, auto_delete, color, created_at, updated_at
+           work_rule, auto_delete, color, yard_orientation, created_at, updated_at
     FROM dbo.tos_yard_plan_region
     WHERE design_id = #{designId}
     ORDER BY id DESC
