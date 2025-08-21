@@ -6,8 +6,10 @@
   <component name="ChangeListManager">
     <list default="true" id="cdc33465-64cb-4efa-94d8-26c262c3c034" name="更改" comment="feat(front): 重构堆场布局组件以支持四个方向&#10;&#10;- 新增 yardOrientation 字段以表示堆场方向&#10;- 使用工具类函数处理贝位和排号的计算&#10;- 优化网格样式和布局以适应不同方向&#10;- 更新数据结构和 API 以支持新功能">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Back/src/main/resources/data.sql" beforeDir="false" afterPath="$PROJECT_DIR$/Back/src/main/resources/data.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Back/src/main/resources/mappers/YardPlanRegionMapper.xml" beforeDir="false" afterPath="$PROJECT_DIR$/Back/src/main/resources/mappers/YardPlanRegionMapper.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Back/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/Back/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/front/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/front/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/front/src/components/LayoutDetails.vue" beforeDir="false" afterPath="$PROJECT_DIR$/front/src/components/LayoutDetails.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/front/src/components/YardDesigner.vue" beforeDir="false" afterPath="$PROJECT_DIR$/front/src/components/YardDesigner.vue" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -115,7 +117,7 @@
       <workItem from="1754871256374" duration="22182000" />
       <workItem from="1755043661423" duration="13649000" />
       <workItem from="1755130608337" duration="35412000" />
-      <workItem from="1755475786580" duration="37473000" />
+      <workItem from="1755475786580" duration="54276000" />
     </task>
     <task id="LOCAL-00001" summary="堆场初版本">
       <option name="closed" value="true" />
@@ -141,7 +143,15 @@
       <option name="project" value="LOCAL" />
       <updated>1755655873659</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="feat(front): 重构堆场布局组件以支持四个方向&#10;&#10;- 新增 yardOrientation 字段以表示堆场方向&#10;- 使用工具类函数处理贝位和排号的计算&#10;- 优化网格样式和布局以适应不同方向&#10;- 更新数据结构和 API 以支持新功能">
+      <option name="closed" value="true" />
+      <created>1755672723419</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1755672723419</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

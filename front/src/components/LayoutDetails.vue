@@ -87,6 +87,22 @@
               ></div>
             </div>
           </div>
+          
+          <!-- 已放置的素材（只读显示） -->
+          <div
+             v-for="(material, index) in placedMaterials"
+             :key="`material-${index}`"
+             class="placed-material readonly"
+             :style="{
+               left: material.x + 'px',
+               top: material.y + 'px',
+               width: material.width + 'px',
+               height: material.height + 'px',
+               transform: `rotate(${material.rotation || 0}deg)`
+             }"
+           >
+             <div class="material-content" v-html="material.scaledIcon || material.icon"></div>
+           </div>
         </div>
       </section>
     </main>
@@ -195,6 +211,7 @@ const emit = defineEmits(['back', 'yard-details'])
 
 const designInfo = ref({})
 const placedYards = ref([])
+const placedMaterials = ref([])
 const canvasScale = ref(1)
 
 // 堆场规划相关状态  
@@ -797,7 +814,7 @@ onMounted(() => {
       }
     }
     if (!layout && (data.scale !== undefined || Array.isArray(data.yards))) {
-      layout = {yards: data.yards, scale: data.scale, showGrid: data.showGrid}
+      layout = {yards: data.yards, scale: data.scale, showGrid: data.showGrid, materials: data.materials}
     }
 
     designInfo.value = {
@@ -827,6 +844,17 @@ onMounted(() => {
       placedYards.value = []
     }
 
+    // 处理素材数据
+    if (layout?.materials) {
+      placedMaterials.value = layout.materials
+    } else if (data.materials) {
+      placedMaterials.value = data.materials
+    } else if (data.placedMaterials) {
+      placedMaterials.value = data.placedMaterials
+    } else {
+      placedMaterials.value = []
+    }
+
     // 同步缩放比例，确保与设计器显示一致
     canvasScale.value = layout?.scale || data.scale || 1
 
@@ -836,6 +864,7 @@ onMounted(() => {
     console.error('LayoutDetails 初始化失败:', error)
     designInfo.value = {designName: '数据解析失败'}
     placedYards.value = []
+    placedMaterials.value = []
   }
 })
 </script>
@@ -1190,6 +1219,35 @@ onMounted(() => {
 .form-grid input::placeholder {
   color: #9ca3af;
 }
+
+/* 素材样式 */
+ .placed-material {
+   position: absolute;
+   border: none;
+   background: transparent;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+ }
+ 
+ .placed-material.readonly {
+   pointer-events: none;
+ }
+ 
+ .material-content {
+   flex: 1;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   width: 100%;
+   height: 100%;
+ }
+ 
+ .material-content svg {
+   max-width: 100%;
+   max-height: 100%;
+ }
 /***** 规划区域中间的名称标签 *****/
 .plan-region-label {
   position: absolute;
